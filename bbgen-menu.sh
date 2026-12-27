@@ -75,10 +75,10 @@ PRESET=$(pick "Which session?" \
   alpha-calm        "Alpha Calm - 9 Hz relaxed focus (20 min)" \
   schumann          "Schumann - 7.83 Hz, rain (30 min)" \
   theta-joy         "Theta Joy - 5 Hz meditation (30 min)" \
-  gateway-style     "Gateway style - theta under ocean surf (40 min)" \
-  deep-meditation   "Deep Meditation - MBT pattern (45 min)" \
+  ocean-theta       "Ocean Theta - theta under ocean surf (40 min)" \
+  deep-meditation   "Deep Meditation - stepped descent (45 min)" \
   deep-delta        "Deep Delta - 4 / 2 Hz (30 min)" \
-  infinity-descent  "Infinity - down to 0.2 Hz (40 min)" \
+  epsilon-descent   "Epsilon Descent - down to 0.2 Hz (40 min)" \
   sleep-descent     "Sleep - 10 to 2 Hz, fades out (40 min)" \
   focus-gamma       "Focus - beta + 40 Hz bursts (20 min, max 1x/day)")
 [ -z "$PRESET" ] && { echo "Cancelled."; exit 0; }
@@ -116,7 +116,7 @@ else
   NOBEATS=(); [ "$MODE" = spaceonly ] && NOBEATS=(--no-beats)
   [ "$MODE" = spaceonly ] && LV=normal || LV=$(pick "How loud should the beats be under the music?" \
     normal "Normal (recommended)" \
-    subtle "Barely audible (Gateway style)" \
+    subtle "Barely audible (subtle)" \
     clear  "Clearly audible (strongest effect)")
   case "$LV" in subtle) LEVEL=-20 ;; clear) LEVEL=-9 ;; *) LEVEL=-14 ;; esac
   LEN=$(pick "How long should the session be?" \

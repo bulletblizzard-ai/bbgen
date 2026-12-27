@@ -31,10 +31,10 @@ def kf(*pairs):
     return [(float(t) * 60.0, float(v)) for t, v in pairs]
 
 
-def mbt_beat_schedule(total_min, base=4.0, start=10.0, settle_min=6.0,
+def stepped_beat_schedule(total_min, base=4.0, start=10.0, settle_min=6.0,
                       spike_to=8.0, spike_sec=40, spike_every_min=7.0,
                       dip_to=2.0, dip_sec=60, dip_every_min=11.0, rng=None):
-    """Tom/MBT style: start at 10 Hz, slide to 4 Hz, short spikes to 8 Hz (stay awake),
+    """Stepped descent: start at 10 Hz, slide to 4 Hz, short spikes to 8 Hz (stay awake),
     1-min dips to 2 Hz (twilight). rng adds jitter so every render is different."""
     j = (lambda a: a * (0.8 + 0.4 * rng.random())) if rng else (lambda a: a)
     T = total_min * 60.0
@@ -62,15 +62,15 @@ def mbt_beat_schedule(total_min, base=4.0, start=10.0, settle_min=6.0,
 def presets(rng=None):
     return {
         "deep-meditation": dict(
-            desc="MBT-style: carrier 512->256->128 Hz, 10->4 Hz theta, spikes to 8, dips to 2, pink noise",
+            desc="Stepped descent: carrier 512->256->128 Hz, 10->4 Hz theta, spikes to 8, dips to 2, pink noise",
             minutes=45,
             carrier=kf((0, 512), (6, 256), (24, 256), (30, 128), (45, 128)),
-            beat=None, beat_fn=lambda m: mbt_beat_schedule(m, rng=rng),
+            beat=None, beat_fn=lambda m: stepped_beat_schedule(m, rng=rng),
             layers=[dict(carrier_mul=1.0, beat_mul=1.0, gain=1.0)],
             iso=None, noise=dict(gain=0.22, am_depth=0.0), drone=None, gamma=None),
 
         "alpha-calm": dict(
-            desc="BE-style: steady 9 Hz alpha, 216 Hz carrier (A=432/2), soft drone + pink noise",
+            desc="Steady 9 Hz alpha, 216 Hz carrier (A=432/2), soft drone + pink noise",
             minutes=20,
             carrier=kf((0, 216)), beat=kf((0, 9)),
             layers=[dict(carrier_mul=1.0, beat_mul=1.0, gain=1.0),
@@ -88,7 +88,7 @@ def presets(rng=None):
             noise=dict(gain=0.15, am_depth=0.2), drone=dict(root=108.0, gain=0.12), gamma=None),
 
         "deep-delta": dict(
-            desc="Straight delta 4 Hz then 2 Hz (no ramp, like Deep Delta), low drone with fifth",
+            desc="Straight delta 4 Hz then 2 Hz (no ramp), low drone with fifth",
             minutes=30,
             carrier=kf((0, 150)), beat=kf((0, 4), (14, 4), (16, 2), (30, 2)),
             layers=[dict(carrier_mul=1.0, beat_mul=1.0, gain=1.0),
@@ -106,7 +106,7 @@ def presets(rng=None):
             gamma=dict(freq=40.0, every_sec=90, burst_sec=12, gain=0.35)),
 
         "sleep-descent": dict(
-            desc="Sound-Asleep-style: 10 Hz -> 6 Hz -> 2 Hz over 40 min, slow fade-out",
+            desc="Sleep descent: 10 Hz -> 6 Hz -> 2 Hz over 40 min, slow fade-out",
             minutes=40,
             carrier=kf((0, 200), (40, 140)), beat=kf((0, 10), (12, 6), (30, 2), (40, 1.5)),
             layers=[dict(carrier_mul=1.0, beat_mul=1.0, gain=1.0)],
@@ -114,8 +114,8 @@ def presets(rng=None):
             noise=dict(gain=0.25, am_depth=0.08), drone=dict(root=72.0, gain=0.12),
             gamma=None, fade_out_sec=300),
 
-        "infinity-descent": dict(
-            desc="Infinity-style: 10 -> 1 Hz over 20 min, 1 -> 0.2 Hz (epsilon) over 10 min, then hold",
+        "epsilon-descent": dict(
+            desc="Deep descent: 10 -> 1 Hz over 20 min, 1 -> 0.2 Hz (epsilon) over 10 min, then hold",
             minutes=40,
             carrier=kf((0, 220), (30, 160), (40, 160)),
             beat=kf((0, 10), (20, 1), (30, 0.2), (40, 0.2)),
@@ -123,8 +123,8 @@ def presets(rng=None):
                     dict(carrier_mul=2.0, beat_mul=2.0, gain=0.25)],
             iso=None, noise=dict(gain=0.2, am_depth=0.0), drone=dict(root=80.0, gain=0.15), gamma=None),
 
-        "gateway-style": dict(
-            desc="Inspired by the CIA Gateway report: 10 -> 7 Hz -> 4-5 Hz theta, quiet tones masked by surf",
+        "ocean-theta": dict(
+            desc="Ocean theta: 10 -> 7 Hz -> 4-5 Hz theta, quiet tones masked by surf",
             minutes=40,
             carrier=kf((0, 200), (40, 180)),
             beat=kf((0, 10), (5, 7.5), (15, 7.5), (22, 5), (34, 4.2), (38, 7.5), (40, 10)),
@@ -207,7 +207,7 @@ class Synth:
         if nz_p:
             nz = self.noise_buf[(pos + np.arange(n)) % len(self.noise_buf)]
             g = nz_p["gain"] * (1 - nz_p.get("am_depth", 0) * (1 - np.cos(phb)) / 2)
-            if nz_p.get("swell_hz"):   # slow ocean-surf swell (Gateway masked its tones with surf)
+            if nz_p.get("swell_hz"):   # slow ocean-surf swell (masks the tones with surf)
                 g = g * (0.35 + 0.65 * (0.5 + 0.5 * np.sin(2 * np.pi * nz_p["swell_hz"] * t)) ** 2)
             if nz_p.get("pan_hz"):
                 pan = 0.5 + 0.35 * np.sin(2 * np.pi * nz_p["pan_hz"] * t)
