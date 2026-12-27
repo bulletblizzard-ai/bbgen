@@ -1,0 +1,14 @@
+{
+  "desc": "My own: 10 Hz -> 6 Hz theta over 8 min, hold, back up to 10 Hz at the end to wake gently",
+  "minutes": 25,
+  "carrier": [[0, 220], [25, 200]],
+  "beat":    [[0, 10], [8, 6], [21, 6], [25, 10]],
+  "layers": [
+    {"carrier_mul": 1.0, "beat_mul": 1.0, "gain": 1.0},
+    {"carrier_mul": 1.5, "beat_mul": 1.0, "gain": 0.3}
+  ],
+  "iso":   {"freq": 440.0, "gain": 0.12, "sharp": 2.0},
+  "noise": {"gain": 0.18, "am_depth": 0.15, "pan_hz": 0.04},
+  "drone": {"root": 110.0, "gain": 0.12},
+  "gamma": null
+}
