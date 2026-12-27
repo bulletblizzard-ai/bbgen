@@ -1,8 +1,8 @@
 # bbgen
 
-A small Python tool that generates binaural / isochronic / monaural beat tracks, and can also turn your own music into **8D** or **16D** audio. Built and tested on a Steam Deck (Desktop Mode, KDE), but it should run on any Linux box with Python 3.
+A small Python tool that generates binaural / isochronic / monaural beat tracks, and can also turn your own music into **8D** or **16D** audio.
 
-All sounds are synthesized from scratch. No audio is bundled, and the presets are original designs *inspired by* publicly described entrainment techniques. This project is not affiliated with any commercial product.
+All sounds are synthesized from scratch. No audio is bundled, and the presets are original designs *inspired by* publicly described entrainment techniques. This project is not affiliated with any commercial product. It runs on Windows, Linux (built and tested on a Steam Deck) and should work on macOS.
 
 ## Features
 
@@ -18,6 +18,16 @@ All sounds are synthesized from scratch. No audio is bundled, and the presets ar
 
 ## Install
 
+### Windows
+
+1. Install [Python 3](https://www.python.org/downloads/) and tick **Add python.exe to PATH** in the installer.
+2. Download this repo (green **Code** button → **Download ZIP**) and unzip it.
+3. Double-click **`bbgen-menu.bat`**. The first run sets up its own environment and installs the packages, then shows the menu.
+
+Files are written to `C:\Users\<you>\Music\Binaural`. To use the command line instead, run `%USERPROFILE%\bbgen-env\Scripts\python.exe bbgen.py --help` from the repo folder.
+
+### Linux / Steam Deck
+
 ```bash
 git clone https://github.com/bulletblizzard-ai/bbgen.git ~/bbgen
 python3 -m venv ~/bbgen-env
@@ -26,13 +36,13 @@ python3 -m venv ~/bbgen-env
 
 ## Usage
 
-### Menu launcher (KDE / Steam Deck)
+### Menu launcher
 
-```bash
-~/bbgen/bbgen-menu.sh
-```
+- **Windows:** double-click `bbgen-menu.bat`.
+- **Linux / Steam Deck (KDE):** `~/bbgen/bbgen-menu.sh`. It uses KDE dialogs when `kdialog` is available and plain text prompts otherwise. It expects the repo at `~/bbgen` and the venv at `~/bbgen-env`.
+- **Any platform:** `python bbgen_menu.py` runs the same menu in the terminal, with a folder picker window for albums.
 
-Pick tones only, mix under your own albums, or 8D/16D music only. It uses KDE dialogs when `kdialog` is available and plain text prompts otherwise. The menu expects the repo at `~/bbgen` and the venv at `~/bbgen-env`, and writes to `~/Music/Binaural`.
+Pick tones only, mix under your own albums, or 8D/16D music only. Output goes to `~/Music/Binaural`.
 
 ### Command line
 
